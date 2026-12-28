@@ -1,6 +1,6 @@
 import sublime, sublime_plugin, re, os, json
 import urllib.parse as urllib
-from os.path import dirname, normpath, join
+from os.path import dirname, join
 from functools import wraps
 from pprint import pformat
 
@@ -76,12 +76,8 @@ class GitRepo(object):
         return self.parse_remote(remote_alias, remote)
 
     def path_from_rootdir(self, filename):
-        rootdir = normpath(self.git("rev-parse --show-toplevel"))
-        if self.path != rootdir:
-            _, _, path_from_rootdir = self.path.partition(rootdir)
-            full_path = join(path_from_rootdir, filename.strip('/'))
-            return full_path
-        return filename
+        prefix = self.git("rev-parse --show-prefix")
+        return '/' + urllib.quote(prefix + os.path.basename(filename))
 
     @property
     def branch(self):
